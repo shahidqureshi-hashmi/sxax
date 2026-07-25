@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sher Watches — Timepieces with Character</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="brand">
+      <span class="crest" id="navCrest"></span>
+      <div>
+        <div class="brand-name">Sher<span> Watches</span></div>
+        <div class="brand-sub">Est. Pakistan</div>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="#collection">Collection</a>
+      <a href="#about">About</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+    <div class="nav-right">
+      <button class="cart-btn" onclick="openCart()">
+        Cart <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="eyebrow">Handpicked Timepieces</span>
+    <h1>Wear the <em>roar</em>,<br>keep the time.</h1>
+    <p>Sher Watches laata hai premium quality watches — bold design, dependable movement, aur qeemat jo har kisi ke liye munasib ho. Har watch apni kahani khud sunata hai.</p>
+    <a href="#collection" class="btn-primary">Explore Collection →</a>
+  </div>
+  <div class="hero-visual">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="crest-big" id="heroCrest"></div>
+  </div>
+</section>
+
+<section class="section" id="collection">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">The Collection</span>
+      <h2>Every watch, a character.</h2>
+    </div>
+  </div>
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<section class="section" id="about" style="border-top:1px solid var(--line); padding-top:70px;">
+  <div style="max-width:640px;">
+    <span class="eyebrow">Our Promise</span>
+    <h2 style="font-size:26px; margin:14px 0 16px;">Cash on delivery, har city mein.</h2>
+    <p style="color:var(--cream-dim); font-size:14.5px; line-height:1.8;">
+      Order place karein, apna address dein, aur watch seedha aapke darwaze tak pohanchegi.
+      Har order ki confirmation email humein foran mil jaati hai, taake aapka order kabhi miss na ho.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-wrap">
+    <span class="foot-note">© 2026 Sher Watches. Made with pride in Pakistan.</span>
+    <span class="foot-note">Cash on Delivery · Free shipping over Rs 20,000</span>
+  </div>
+</footer>
+
+<!-- Cart drawer -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Your Cart</h3>
+    <button class="close-btn" onclick="closeCart()">&times;</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-foot">
+    <div class="drawer-total">
+      <span>Total</span>
+      <b id="drawerTotal">Rs 0</b>
+    </div>
+    <a href="checkout.html" class="btn-primary" style="width:100%; justify-content:center; display:flex;">Proceed to Checkout</a>
+  </div>
+</div>
+
+<script src="products.js"></script>
+<script src="cart.js"></script>
+<script>
+  document.getElementById("navCrest").innerHTML = lionCrest(30);
+  document.getElementById("heroCrest").innerHTML = lionCrest(220, "#c6952c");
+
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = PRODUCTS.map(p => `
+    <div class="card">
+      <div class="card-media">
+        <span class="card-tag">${p.tag}</span>
+        ${watchSVG(p.gold)}
+      </div>
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-foot">
+          <span class="price">${formatPKR(p.price)}</span>
+          <button class="add-btn" onclick="addToCart('${p.id}'); openCart();">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  updateCartCount();
+</script>
+</body>
+</html>

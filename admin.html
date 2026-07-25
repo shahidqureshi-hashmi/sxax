@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Sher Watches</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">
+      <span class="crest" id="navCrest"></span>
+      <div>
+        <div class="brand-name">Sher<span> Watches</span></div>
+        <div class="brand-sub">Admin Panel</div>
+      </div>
+    </a>
+    <nav class="nav-links"><a href="index.html">← Back to Store</a></nav>
+    <div class="nav-right"></div>
+  </div>
+</header>
+
+<div id="loginView" class="admin-login">
+  <h2 style="margin-bottom:18px;">Admin Login</h2>
+  <form id="loginForm">
+    <div class="field">
+      <label>Admin Password</label>
+      <input type="password" id="adminPass" required placeholder="Enter password">
+    </div>
+    <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Enter</button>
+  </form>
+  <p class="note" style="margin-top:16px;">Default password: <b>sher123</b> — README.md mein isay change karne ka tareeqa likha hai.</p>
+</div>
+
+<div id="ordersView" class="admin-wrap" style="display:none;">
+  <div class="admin-topbar">
+    <div>
+      <span class="eyebrow">Orders Received</span>
+      <h2 style="font-size:26px; margin-top:6px;">Store Orders</h2>
+    </div>
+    <button class="logout-btn" onclick="logoutAdmin()">Log out</button>
+  </div>
+  <p class="note" style="margin-top:6px; max-width:640px;">
+    Yeh list is browser mein save hone waale orders dikhati hai. Har naye order par aapko
+    EmailJS ke zariye email bhi milti hai (agar configure ki hui ho) — asal record ke liye
+    apni email inbox ko primary source samjhein.
+  </p>
+
+  <div id="ordersTableWrap"></div>
+</div>
+
+<footer>
+  <div class="foot-wrap">
+    <span class="foot-note">© 2026 Sher Watches. Admin access only.</span>
+  </div>
+</footer>
+
+<script src="products.js"></script>
+<script src="cart.js"></script>
+<script src="orders.js"></script>
+<script>
+  document.getElementById("navCrest").innerHTML = lionCrest(30);
+
+  const ADMIN_PASSWORD = "sher123"; // change this — see README.md "Admin panel"
+  const SESSION_KEY = "sher_watches_admin_session";
+
+  function showOrders(){
+    document.getElementById("loginView").style.display = "none";
+    document.getElementById("ordersView").style.display = "block";
+    renderOrders();
+  }
+
+  if(sessionStorage.getItem(SESSION_KEY) === "1"){ showOrders(); }
+
+  document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const val = document.getElementById("adminPass").value;
+    if(val === ADMIN_PASSWORD){
+      sessionStorage.setItem(SESSION_KEY, "1");
+      showOrders();
+    } else {
+      alert("Galat password. Dobara koshish karein.");
+    }
+  });
+
+  function logoutAdmin(){
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById("ordersView").style.display = "none";
+    document.getElementById("loginView").style.display = "block";
+  }
+
+  function renderOrders(){
+    const orders = getOrders();
+    const wrap = document.getElementById("ordersTableWrap");
+    if(orders.length === 0){
+      wrap.innerHTML = `<div class="admin-empty">Abhi tak koi order nahi aaya.</div>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Order ID</th><th>Date</th><th>Customer</th><th>Address</th><th>Items</th><th>Total</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${orders.map(o => `
+            <tr>
+              <td>${o.id}</td>
+              <td>${o.date}</td>
+              <td>${o.customer.name}<br><span style="color:var(--cream-dim)">${o.customer.phone}</span></td>
+              <td>${o.customer.address}, ${o.customer.city}</td>
+              <td>${o.items.map(i => `${i.name} ×${i.qty}`).join("<br>")}</td>
+              <td>${formatPKR(o.total)}</td>
+              <td><span class="pill">${o.status}</span></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — Sher Watches</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">
+      <span class="crest" id="navCrest"></span>
+      <div>
+        <div class="brand-name">Sher<span> Watches</span></div>
+        <div class="brand-sub">Est. Pakistan</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">← Back to Store</a>
+    </nav>
+    <div class="nav-right"></div>
+  </div>
+</header>
+
+<div id="checkoutView">
+  <div class="checkout-wrap">
+    <div class="form-panel">
+      <h2>Delivery Address</h2>
+      <form id="orderForm">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="fName" required placeholder="e.g. Ahmed Raza">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" id="fPhone" required placeholder="03xx-xxxxxxx">
+          </div>
+          <div class="field">
+            <label>Email (optional)</label>
+            <input type="email" id="fEmail" placeholder="you@example.com">
+          </div>
+        </div>
+        <div class="field">
+          <label>Full Address</label>
+          <textarea id="fAddress" rows="3" required placeholder="House #, Street, Area"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>City</label>
+            <input type="text" id="fCity" required placeholder="e.g. Faisalabad">
+          </div>
+          <div class="field">
+            <label>Postal Code (optional)</label>
+            <input type="text" id="fPostal" placeholder="38000">
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center; margin-top:8px;">
+          Place Order (Cash on Delivery) →
+        </button>
+      </form>
+    </div>
+
+    <div class="summary-panel">
+      <h2>Order Summary</h2>
+      <div class="summary-items" id="summaryItems"></div>
+      <div class="summary-line"><span>Subtotal</span><span id="sumSubtotal">Rs 0</span></div>
+      <div class="summary-line"><span>Shipping</span><span id="sumShipping">Rs 0</span></div>
+      <div class="summary-line total"><span>Total</span><b id="sumTotal">Rs 0</b></div>
+      <p class="note">"Buy" dabate hi hum aapka order confirm kar denge aur store owner ko email notification chali jaayegi is order ki puri details ke saath.</p>
+    </div>
+  </div>
+</div>
+
+<div id="successView" style="display:none;">
+  <div class="success-box">
+    <div class="crest" id="successCrest" style="justify-content:center;"></div>
+    <h2>Order Placed!</h2>
+    <p id="successMsg">Shukriya! Aapka order successfully place ho gaya hai. Hum jald aap se rabta karenge.</p>
+    <div class="order-id" id="successOrderId"></div>
+    <a href="index.html" class="btn-ghost">Continue Shopping</a>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-wrap">
+    <span class="foot-note">© 2026 Sher Watches. Made with pride in Pakistan.</span>
+  </div>
+</footer>
+
+<!-- EmailJS SDK (used to email the store owner on new orders — see orders.js) -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="products.js"></script>
+<script src="cart.js"></script>
+<script src="orders.js"></script>
+<script>
+  document.getElementById("navCrest").innerHTML = lionCrest(30);
+  document.getElementById("successCrest").innerHTML = lionCrest(52);
+
+  if(typeof emailjs !== "undefined" && !EMAILJS_CONFIG.PUBLIC_KEY.startsWith("YOUR_")){
+    emailjs.init({ publicKey: EMAILJS_CONFIG.PUBLIC_KEY });
+  }
+
+  const cart = getCart();
+  const shipping = 0; // flat: cash on delivery, no shipping fee configured
+  const subtotal = cartTotal();
+
+  if(cart.length === 0){
+    document.getElementById("checkoutView").innerHTML =
+      `<div class="success-box"><h2>Your cart is empty</h2>
+       <p>Order place karne se pehle kuch watches cart mein add karein.</p>
+       <a href="index.html" class="btn-primary">Browse Watches</a></div>`;
+  } else {
+    document.getElementById("summaryItems").innerHTML = cart.map(item => {
+      const p = PRODUCTS.find(p => p.id === item.id);
+      return `<div class="mini-item"><span>${p.name} × ${item.qty}</span><span>${formatPKR(p.price*item.qty)}</span></div>`;
+    }).join("");
+    document.getElementById("sumSubtotal").textContent = formatPKR(subtotal);
+    document.getElementById("sumShipping").textContent = shipping === 0 ? "Free" : formatPKR(shipping);
+    document.getElementById("sumTotal").textContent = formatPKR(subtotal + shipping);
+  }
+
+  document.getElementById("orderForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const submitBtn = e.target.querySelector("button[type=submit]");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Placing order...";
+
+    const order = {
+      id: buildOrderId(),
+      date: new Date().toLocaleString("en-PK"),
+      customer: {
+        name: document.getElementById("fName").value.trim(),
+        phone: document.getElementById("fPhone").value.trim(),
+        email: document.getElementById("fEmail").value.trim(),
+        address: document.getElementById("fAddress").value.trim(),
+        city: document.getElementById("fCity").value.trim(),
+        postal: document.getElementById("fPostal").value.trim(),
+      },
+      items: cart.map(item => {
+        const p = PRODUCTS.find(p => p.id === item.id);
+        return { id:p.id, name:p.name, price:p.price, qty:item.qty };
+      }),
+      total: subtotal + shipping,
+      status: "New",
+    };
+
+    saveOrder(order);
+
+    sendOrderEmail(order).finally(() => {
+      clearCart();
+      document.getElementById("checkoutView").style.display = "none";
+      document.getElementById("successView").style.display = "block";
+      document.getElementById("successOrderId").textContent = order.id;
+    });
+  });
+</script>
+</body>
+</html>
